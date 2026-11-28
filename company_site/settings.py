@@ -13,14 +13,24 @@ DEBUG = True
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
 
 INSTALLED_APPS = [
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
     'django.contrib.staticfiles',
     'sections',
     'products',
+    'complaints',
+    'panel',
 ]
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
 ]
 
 ROOT_URLCONF = 'company_site.urls'
@@ -33,6 +43,9 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
+                'django.contrib.auth.context_processors.auth',
+                'django.contrib.messages.context_processors.messages',
+                'products.cart.cart_count',
             ],
         },
     },
@@ -41,7 +54,7 @@ TEMPLATES = [
 WSGI_APPLICATION = 'company_site.wsgi.application'
 ASGI_APPLICATION = 'company_site.asgi.application'
 
-# The site has no models, but Django still expects a DATABASES setting.
+# Products, categories and orders are stored here (see products/models.py).
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',

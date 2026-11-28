@@ -6,7 +6,7 @@
     <meta name="description" content="{% block meta_description %}Slippery Company - comfortable house footwear.{% endblock %}">
     <title>{% block title %}Slippery Company{% endblock %} - Slippery Company</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/sections.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sections.css' %}?v=2">
 </head>
 <body>
 <header class="site-header">
@@ -19,6 +19,8 @@
             <a href="{% url 'management' %}"{% if section == 'management' %} class="active"{% endif %}>Management</a>
             <a href="{% url 'about' %}"{% if section == 'about' %} class="active"{% endif %}>About</a>
             <a href="{% url 'contacts' %}"{% if section == 'contacts' %} class="active"{% endif %}>Contacts</a>
+            <a href="{% url 'complaint' %}"{% if section == 'complaint' %} class="active"{% endif %}>Complaint</a>
+            <a href="{% url 'cart' %}"{% if section == 'cart' %} class="active"{% endif %}>🛒 Cart{% if cart_count %} ({{ cart_count }}){% endif %}</a>
         </nav>
     </div>
 </header>

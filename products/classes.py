@@ -1,5 +1,7 @@
 from dataclasses import dataclass, field
 
+from django.utils.text import slugify
+
 
 @dataclass
 class Product:
@@ -11,6 +13,11 @@ class Product:
     in_stock: bool = True
     old_price: float | None = None  # set when the product is on sale
     tags: list = field(default_factory=list)
+
+    @property
+    def slug(self):
+        """Part of the product page address: "Cloud Walker" -> "cloud-walker"."""
+        return slugify(self.name)
 
     @property
     def on_sale(self):

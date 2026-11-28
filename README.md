@@ -5,10 +5,24 @@
 ```
 .venv\Scripts\activate
 pip install -r requirements.txt
+python manage.py migrate          # creates the tables and fills the catalog
+python manage.py createsuperuser  # account for the admin panel
 python manage.py runserver
 ```
 
 Then open http://127.0.0.1:8000/
+
+Admin panel: http://127.0.0.1:8000/panel/ (staff accounts only).
+Tests: `python manage.py test`
+
+## Database and admin panel
+
+- `products/models.py` - `Category`, `Product` (with extra information for the
+  product page) and `Order` (created by the "Buy now" button).
+- `products/data.py` is now only the starting data, copied into the database by
+  the migration `0002_seed_catalog`.
+- `panel/` - custom admin panel: create, edit, delete and search categories and
+  products; change the status of orders or delete them.
 
 ## Structure
 
@@ -25,6 +39,10 @@ Then open http://127.0.0.1:8000/
     (`products.html`, `product_list.html`, `_product_card.html`), which use
     `with`, `if/else`, `for`, filters `length`, `pluralize`, `join`, `title`,
     `truncatechars`, `add` and the custom `money`
+- `complaints/` - the third app: complaint about a product or service
+  - `forms.py` - `ComplaintForm` with server-side validation
+  - `views.py`, `urls.py` - shows the form and the formatted result
+    (`templates/complaint.html`, `static/css/complaint.css`); nothing is saved
 - Template inheritance: `base.html` -> `products_base.html` -> `products.html`;
   child templates extend blocks `meta_description` and `footer_text` with
   `{{ block.super }}` and fill the `banner` block.
@@ -45,6 +63,8 @@ Then open http://127.0.0.1:8000/
 | `/about/history`, `/about/mission`, `/about/values` | About subsections  |
 | `/contacts/`, `/contact/`                 | Contacts                     |
 | `/contacts/france`, `/contacts/ukraine`, `/contacts/austria` | Offices by country |
+| `/complaint/`                               | Complaint form               |
+| `/product/<name>/`, e.g. `/product/cloud-walker/` | One product            |
 
 Subsection addresses work with or without the trailing slash.
 Any other path after a section's address (for example `/news/12345`,

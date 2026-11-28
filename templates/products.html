@@ -19,13 +19,19 @@
 <h1 class="page-title">Our Products</h1>
 
 {% with s=catalog.summary %}
+{% if s.total %}
 <p class="intro">
     {{ s.total }} product{{ s.total|pluralize }} in {{ catalog.categories|length }} categories,
     {{ s.in_stock }} in stock. Cheapest: {{ s.cheapest.name }} ({{ s.cheapest.price|money }}),
     most expensive: {{ s.priciest.name }} ({{ s.priciest.price|money }}),
     average price: {{ s.average|money }}.
 </p>
+{% else %}
+<p class="intro">No products yet.</p>
+{% endif %}
 {% endwith %}
+
+<p><a class="btn" href="{% url 'complaint' %}">Make a complaint</a></p>
 
 {% for category in catalog.categories %}
 <h2 class="category-title">
