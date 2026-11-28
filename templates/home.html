@@ -3,6 +3,11 @@
 {% block title %}Home{% endblock %}
 
 {% block content %}
+<form class="logout" method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button class="btn" type="submit">Log out</button>
+</form>
+
 <section class="hero">
     <h1>Comfort so good, you won't want to move</h1>
     <p>Slippery Company makes house footwear that turns every step into

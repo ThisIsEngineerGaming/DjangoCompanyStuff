@@ -1,11 +1,18 @@
 from django.shortcuts import render
 from django.urls import reverse
+from django.utils.decorators import method_decorator
+from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
+
+from accounts.auth import site_login_required
 
 from .data import SECTIONS
 
 
+# never_cache: after logout the "Back" button must not show a saved copy of the page.
+@method_decorator([never_cache, site_login_required], name='dispatch')
 class HomeView(TemplateView):
+    """The home page, for logged-in users only."""
     template_name = 'home.html'
     extra_context = {'section': 'home'}
 

@@ -3,6 +3,8 @@ from django.urls import include, path
 urlpatterns = [
     # The custom admin panel (staff only).
     path('panel/', include('panel.urls')),
+    # Registration, login and logout.
+    path('', include('accounts.urls')),
     # All routes live in the "sections" app.
     path('', include('sections.urls')),
     # The second app: the product catalog.

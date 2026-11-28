@@ -15,6 +15,16 @@ Then open http://127.0.0.1:8000/
 Admin panel: http://127.0.0.1:8000/panel/ (staff accounts only).
 Tests: `python manage.py test`
 
+## Site accounts
+
+- `/register/`, `/login/` and `/logout/` (POST) are handled by the `accounts` app.
+- The home page `/` is for logged-in users only; guests are sent to `/login/`.
+  To protect another view, use `accounts.auth.site_login_required`.
+- Users are kept in memory (`accounts/store.py`, passwords are hashed), so they
+  disappear when the server restarts, including the automatic reload after a code
+  change. This works with a single server process only.
+- Sessions still use the database. Admin panel accounts are separate.
+
 ## Database and admin panel
 
 - `products/models.py` - `Category`, `Product` (with extra information for the
