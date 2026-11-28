@@ -1,0 +1,9 @@
+<td class="row-actions">
+    {% if kind != 'order' %}<a class="button edit" href="?edit={{ kind }}&amp;id={{ id }}">Edit</a>{% endif %}
+    <form method="post" action="{% url 'panel' %}" data-confirm="Delete this {{ kind }}: {{ label }}?{% if kind == 'category' %} All its products will be deleted too.{% endif %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_{{ kind }}">
+        <input type="hidden" name="id" value="{{ id }}">
+        <button class="delete" type="submit">Delete</button>
+    </form>
+</td>

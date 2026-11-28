@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Log in{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/complaint.css' %}">
+<h1 class="page-title">Log in</h1>
+
+<form class="text-block complaint-form" method="post" action="{% url 'login' %}" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+        <div class="field{% if field.errors %} invalid{% endif %}">
+            {{ field.label_tag }}{{ field }}{{ field.errors }}
+        </div>
+    {% endfor %}
+    <button class="btn" type="submit">Log in</button>
+    <p>No account yet? <a href="{% url 'register' %}">Register</a></p>
+</form>
+{% endblock %}

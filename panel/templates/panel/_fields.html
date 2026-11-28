@@ -1,0 +1,10 @@
+<div class="grid">
+    {% for field in form %}
+    <div class="field{% if field.errors %} invalid{% endif %}{% if field.name == 'details' or field.name == 'description' %} wide{% endif %}">
+        {{ field.label_tag }}{{ field }}
+        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+        {{ field.errors }}
+    </div>
+    {% endfor %}
+</div>
+{{ form.non_field_errors }}

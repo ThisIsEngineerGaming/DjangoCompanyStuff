@@ -1,0 +1,56 @@
+{% extends 'products_base.html' %}
+{% load static shop_extras %}
+
+{% block title %}Cart{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/complaint.css' %}">
+<h1 class="page-title">Your cart</h1>
+
+{% for message in messages %}<div class="banner banner-calm">{{ message }}</div>{% endfor %}
+
+{% if lines %}
+<div class="text-block cart-box">
+    <table class="cart-table">
+        <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr>
+        {% for line in lines %}
+        <tr>
+            <td><a href="{% url 'product-detail' line.product.slug %}">{{ line.product.name }}</a></td>
+            <td>{{ line.product.price|money }}</td>
+            <td>
+                <form method="post" action="{% url 'cart-update' line.product.pk %}">
+                    {% csrf_token %}
+                    <input type="number" name="quantity" value="{{ line.quantity }}" min="1" max="{{ line.product.stock }}" aria-label="Quantity">
+                    <button class="btn btn-light" type="submit">Update</button>
+                </form>
+            </td>
+            <td>{{ line.total|money }}</td>
+            <td>
+                <form method="post" action="{% url 'cart-update' line.product.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="0">
+                    <button class="btn btn-light" type="submit">Remove</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    <p class="cart-total">Total: {{ total|money }}</p>
+    <a class="btn btn-light" href="{% url 'products' %}">Continue shopping</a>
+</div>
+
+<h2 class="category-title">Checkout</h2>
+<form class="text-block complaint-form" method="post" action="{% url 'cart' %}" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="field{% if field.errors %} invalid{% endif %}">
+            {{ field.label_tag }}{{ field }}{{ field.errors }}
+        </div>
+    {% endfor %}
+    <button class="btn" type="submit">Place order</button>
+</form>
+{% else %}
+<p class="intro">Your cart is empty.</p>
+<a class="btn" href="{% url 'products' %}">Browse products</a>
+{% endif %}
+{% endblock %}

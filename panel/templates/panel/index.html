@@ -1,0 +1,131 @@
+{% extends 'panel/base.html' %}
+
+{% block body %}
+<header>
+    <div>
+        <h1>🥿 Slippery Company: admin panel</h1>
+        <p>Signed in as {{ user.username }}</p>
+    </div>
+    <div class="stats">
+        <a href="#categories"><b>{{ categories|length }}</b> categories</a>
+        <a href="#products"><b>{{ products|length }}</b> products</a>
+        <a href="#orders"><b>{{ orders|length }}</b> orders</a>
+    </div>
+    <div class="header-actions">
+        <a class="button" href="{% url 'products' %}">View site</a>
+        <form method="post" action="{% url 'panel-logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
+    </div>
+</header>
+
+<main>
+    {% for message in messages %}<p class="msg {{ message.tags }}">{{ message }}</p>{% endfor %}
+
+    <div class="create">
+        <form class="box" method="post" action="{% url 'panel' %}" novalidate>
+            {% csrf_token %}
+            <h2>New category</h2>
+            <input type="hidden" name="action" value="create_category">
+            {% include 'panel/_fields.html' with form=category_form %}
+            <button type="submit">Add category</button>
+        </form>
+        <form class="box" method="post" action="{% url 'panel' %}" novalidate>
+            {% csrf_token %}
+            <h2>New product</h2>
+            <input type="hidden" name="action" value="create_product">
+            {% include 'panel/_fields.html' with form=product_form %}
+            <button type="submit"{% if not categories %} disabled{% endif %}>Add product</button>
+        </form>
+    </div>
+
+    <section class="box" id="categories">
+        <div class="table-head"><h2>Categories</h2><input type="search" placeholder="Search..." data-table="category-table"></div>
+        <div class="scroll"><table id="category-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Slug</th><th>Intro</th><th>Order</th><th>Products</th><th></th></tr></thead>
+            <tbody>
+            {% for c in categories %}
+                <tr><td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.slug }}</td><td>{{ c.intro }}</td><td>{{ c.sort_order }}</td><td>{{ c.product_count }}</td>
+                    {% include 'panel/_row_actions.html' with kind='category' id=c.id label=c.name %}</tr>
+            {% empty %}<tr><td colspan="7">No categories yet.</td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="box" id="products">
+        <div class="table-head"><h2>Products</h2><input type="search" placeholder="Search..." data-table="product-table"></div>
+        <div class="scroll"><table id="product-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Old price</th><th>Stock</th><th>Material</th><th>Sizes</th><th></th></tr></thead>
+            <tbody>
+            {% for p in products %}
+                <tr><td>{{ p.id }}</td><td><a href="{% url 'product-detail' p.slug %}">{{ p.name }}</a></td><td>{{ p.category }}</td><td>${{ p.price }}</td>
+                    <td>{% if p.old_price %}${{ p.old_price }}{% else %}—{% endif %}</td>
+                    <td>{% if p.in_stock %}<span class="tag ok">{{ p.stock }} in stock</span>{% else %}<span class="tag out">sold out</span>{% endif %}</td>
+                    <td>{{ p.material|default:"—" }}</td><td>{{ p.sizes|default:"—" }}</td>
+                    {% include 'panel/_row_actions.html' with kind='product' id=p.id label=p.name %}</tr>
+            {% empty %}<tr><td colspan="9">No products yet.</td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+
+    <section class="box" id="orders">
+        <div class="table-head"><h2>Orders</h2><input type="search" placeholder="Search..." data-table="order-table"></div>
+        <div class="scroll"><table id="order-table">
+            <thead><tr><th>ID</th><th>Date</th><th>Product</th><th>Qty</th><th>Total</th><th>Customer</th><th>Contacts</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for o in orders %}
+                <tr><td>{{ o.id }}</td><td>{{ o.created_at|date:"d.m.Y H:i" }}</td><td>{{ o.product_name }}</td><td>{{ o.quantity }}</td><td>${{ o.total }}</td>
+                    <td>{{ o.customer_name }}</td><td>{{ o.phone }}<br>{{ o.email }}</td>
+                    <td><form class="status" method="post" action="{% url 'panel' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="update_order">
+                        <input type="hidden" name="id" value="{{ o.id }}">
+                        <select name="status">{% for value, title in statuses %}<option value="{{ value }}"{% if value == o.status %} selected{% endif %}>{{ title }}</option>{% endfor %}</select>
+                        <button class="edit" type="submit">Save</button>
+                    </form></td>
+                    {% include 'panel/_row_actions.html' with kind='order' id=o.id label=o.id %}</tr>
+            {% empty %}<tr><td colspan="9">No orders yet.</td></tr>{% endfor %}
+            </tbody>
+        </table></div>
+    </section>
+</main>
+
+{% if edit %}
+<div class="modal">
+    <form class="box" method="post" action="{% url 'panel' %}" novalidate>
+        {% csrf_token %}
+        <div class="table-head"><h2>Edit {{ edit.kind }} #{{ edit.object.pk }}</h2><a class="button" href="{% url 'panel' %}">✕</a></div>
+        <input type="hidden" name="action" value="update_{{ edit.kind }}">
+        <input type="hidden" name="id" value="{{ edit.object.pk }}">
+        {% include 'panel/_fields.html' with form=edit.form %}
+        <button type="submit">Save changes</button>
+        <a class="button" href="{% url 'panel' %}">Cancel</a>
+    </form>
+</div>
+{% endif %}
+
+<script>
+    // Ask before deleting.
+    document.querySelectorAll('form[data-confirm]').forEach(form =>
+        form.addEventListener('submit', event => {
+            if (!confirm(form.dataset.confirm)) event.preventDefault();
+        }));
+
+    // Live search: hide the rows that do not contain the typed text.
+    document.querySelectorAll('input[data-table]').forEach(input =>
+        input.addEventListener('input', () => {
+            const query = input.value.trim().toLowerCase();
+            document.querySelectorAll(`#${input.dataset.table} tbody tr`).forEach(row => {
+                // Drop-down options are not searchable text, only the selected one is.
+                const text = [...row.cells].map(cell => {
+                    const select = cell.querySelector('select');
+                    return select ? select.selectedOptions[0].text : cell.textContent;
+                }).join(' ').toLowerCase();
+                row.hidden = !text.includes(query);
+            });
+        }));
+
+    // Escape closes the edit window.
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.querySelector('.modal')) location.href = "{% url 'panel' %}";
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Product or service complaint{% endblock %}
+
+{% block content %}
+<div id="complaint">
+    <h1 class="page-title">Product or service complaint</h1>
+    {% url 'complaint' as form_url %}
+    {% include '_complaint_form.html' %}
+</div>
+{% endblock %}

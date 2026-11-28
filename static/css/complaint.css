@@ -1,0 +1,24 @@
+/* Complaint form and the formatted result */
+
+.complaint-form, .complaint-result { max-width: 640px; padding-top: 24px; padding-bottom: 28px; }
+
+.field { margin-bottom: 18px; }
+.field label { display: block; margin-bottom: 4px; font-weight: 600; }
+.field input, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--text);
+    border: 1px solid #cfc6ee;
+    border-radius: 10px;
+}
+.field textarea { resize: vertical; }
+.field input:focus, .field textarea:focus { outline: 2px solid var(--primary); border-color: transparent; }
+.field.invalid input, .field.invalid textarea { border-color: #c0392b; }
+
+.errorlist { margin: 4px 0 0; padding: 0; list-style: none; color: #c0392b; font-size: .85rem; }
+
+button.btn { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+
+.complaint-result dt { font-size: .85rem; color: var(--muted); }
+.complaint-result dd { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid #ece6fb; overflow-wrap: anywhere; }

@@ -1,0 +1,46 @@
+{% load static %}
+{# The complaint form and its formatted result. Needs: form, complaint, form_url #}
+<link rel="stylesheet" href="{% static 'css/complaint.css' %}">
+
+{% if complaint %}
+    <section class="text-block complaint-result">
+        <h2>Your complaint has been received</h2>
+        <dl>
+            <dt>Customer</dt>
+            <dd>{{ complaint.first_name }} {{ complaint.last_name }}</dd>
+
+            <dt>Contact phone</dt>
+            <dd>{{ complaint.phone }}</dd>
+
+            <dt>Email</dt>
+            <dd>{{ complaint.email }}</dd>
+
+            <dt>Product or service</dt>
+            <dd>{{ complaint.product }}</dd>
+
+            <dt>Purchase date</dt>
+            <dd>{{ complaint.purchase_date|date:"d.m.Y" }}</dd>
+
+            <dt>Problem description</dt>
+            <dd>{{ complaint.description|linebreaksbr }}</dd>
+        </dl>
+        <a class="btn" href="{{ form_url }}?new=1#complaint">Submit another complaint</a>
+    </section>
+{% else %}
+    <p class="intro">Fill in all the fields and we will look into your complaint.</p>
+
+    <form class="text-block complaint-form" method="post" action="{{ form_url }}#complaint" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        {% for field in form %}
+            <div class="field{% if field.errors %} invalid{% endif %}">
+                {{ field.label_tag }}
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+
+        <button class="btn" type="submit">Send complaint</button>
+    </form>
+{% endif %}

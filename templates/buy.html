@@ -1,0 +1,26 @@
+{% extends 'products_base.html' %}
+{% load static shop_extras %}
+
+{% block title %}Buy {{ product.name }}{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/complaint.css' %}">
+<p class="breadcrumb"><a href="{% url 'product-detail' product.slug %}">&larr; Back to {{ product.name }}</a></p>
+<h1 class="page-title">Buy {{ product.name }}</h1>
+<p class="intro">{{ product.price|money }} each, {{ product.stock }} in stock.</p>
+
+{% if product.in_stock %}
+<form class="text-block complaint-form" method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+        <div class="field{% if field.errors %} invalid{% endif %}">
+            {{ field.label_tag }}{{ field }}{{ field.errors }}
+        </div>
+    {% endfor %}
+    <button class="btn" type="submit">Place order</button>
+</form>
+{% else %}
+    <div class="banner">This product is sold out.</div>
+    {{ form.quantity.errors }}
+{% endif %}
+{% endblock %}

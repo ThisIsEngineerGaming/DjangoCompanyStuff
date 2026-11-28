@@ -1,0 +1,77 @@
+{% extends 'products_base.html' %}
+{% load static shop_extras %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block meta_description %}{{ block.super }} {{ product.description }}{% endblock %}
+
+{% block content %}
+<p class="breadcrumb">
+    <a href="{% url 'products' %}">Products</a> /
+    <a href="{% url 'products-sub' product.category.slug %}">{{ product.category.name }}</a> /
+    {{ product.name }}
+</p>
+
+{% for message in messages %}<div class="banner banner-calm">{{ message }}</div>{% endfor %}
+
+<article class="text-block product-page">
+    <div class="product product-top">
+        {% if product.image %}<img src="{% static 'img/'|add:product.image %}" alt="{{ product.name }}">{% endif %}
+        <div>
+            <h1 class="page-title">{{ product.name }}</h1>
+            <p>{{ product.description }}</p>
+            {% if product.tags %}<p class="meta">{{ product.tags|join:" · "|title }}</p>{% endif %}
+            <p class="price">
+                {% if product.on_sale %}<span class="old-price">{{ product.old_price|money }}</span>{% endif %}
+                {{ product.price|money }}
+                {% if product.on_sale %}<span class="badge">-{{ product.discount_percent }}%</span>{% endif %}
+            </p>
+            {% if product.in_stock %}
+                <p class="stock yes">In stock: {{ product.stock }}</p>
+            {% else %}
+                <p class="stock no">Out of stock</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="actions product-actions">
+        {% if product.in_stock %}
+        <form class="add-to-cart" method="post" action="{% url 'cart-add' product.slug %}">
+            {% csrf_token %}
+            <button class="btn" type="submit">Add to cart</button>
+        </form>
+        {% else %}
+        <span class="btn btn-disabled">Sold out</span>
+        {% endif %}
+        {% if product.details or product.material %}<a class="btn btn-light" href="#details">Details</a>{% endif %}
+        <a class="btn btn-light" href="{% url 'products-sub' product.category.slug %}">More for {{ product.category.name }}</a>
+        <a class="btn btn-light" href="{% url 'products' %}">All products</a>
+    </div>
+
+    <section id="details">
+        {% if product.details %}<h2>About this product</h2><p>{{ product.details|linebreaksbr }}</p>{% endif %}
+        <h2>Specifications</h2>
+        <table class="specs">
+            <tr><th>Category</th><td>{{ product.category.name }}</td></tr>
+            {% if product.material %}<tr><th>Material</th><td>{{ product.material }}</td></tr>{% endif %}
+            {% if product.sole %}<tr><th>Sole</th><td>{{ product.sole }}</td></tr>{% endif %}
+            {% if product.colour %}<tr><th>Colour</th><td>{{ product.colour }}</td></tr>{% endif %}
+            {% if product.sizes %}<tr><th>Sizes</th><td>{{ product.sizes }}</td></tr>{% endif %}
+            {% if product.care %}<tr><th>Care</th><td>{{ product.care }}</td></tr>{% endif %}
+            {% if product.warranty_months %}<tr><th>Warranty</th><td>{{ product.warranty_months }} month{{ product.warranty_months|pluralize }}</td></tr>{% endif %}
+        </table>
+    </section>
+
+    <p class="help-link">
+        Problem with this product?
+        <a class="btn btn-outline" href="{% url 'complaint' %}?product={{ product.name|urlencode }}">Make a complaint</a>
+    </p>
+</article>
+
+{% if related %}
+<h2 class="category-title">You may also like</h2>
+<section class="cards">
+    {% for item in related %}{% include '_product_card.html' with product=item %}{% endfor %}
+</section>
+{% endif %}
+{% endblock %}
