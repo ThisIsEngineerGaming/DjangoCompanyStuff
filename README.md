@@ -34,6 +34,14 @@ Tests: `python manage.py test`
 - `panel/` - custom admin panel: create, edit, delete and search categories and
   products; change the status of orders or delete them.
 
+## Pagination
+
+`/products/` and the category pages show at most 25 products per page
+(`PER_PAGE` in `products/pagination.py`): 112 products give 5 pages of
+25, 25, 25, 25 and 12. The page is chosen with `?page=N`. The statistics
+above the cards describe the whole catalog or category. A category without
+products is not listed on `/products/`, but stays in the sub-menu.
+
 ## Structure
 
 - `company_site/` - project settings and root `urls.py` (includes the app's URLs).

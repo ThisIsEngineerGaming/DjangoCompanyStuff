@@ -1,3 +1,6 @@
+from itertools import groupby
+from operator import attrgetter
+
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import F
@@ -13,6 +16,7 @@ from .cart import Cart
 from .classes import summarize
 from .forms import CheckoutForm, OrderForm
 from .models import Category, Order, Product
+from .pagination import paginate
 
 
 class ProductsView(SectionView):
@@ -40,25 +44,41 @@ class ProductsView(SectionView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.subsection:
+            # The statistics describe the whole category, the cards - one page of it.
             context['stats'] = summarize(self.subsection['items'])
+            context['page_obj'] = paginate(
+                self.request, Product.objects.filter(category__slug=self.kwargs['slug']))
         return context
 
     def get_index_context(self):
-        """A nested dict: summary + categories, each with a list of products."""
+        """
+        A nested dict: summary of the whole catalog + the categories shown on
+        the current page, each with its part of the products.
+        """
+        subsections = self.sections_data[self.section_key]['subsections']
+        all_products = [product for sub in subsections.values() for product in sub['items']]
+
+        # Sorted by category first, so one category never gets mixed with another.
+        page = paginate(self.request, Product.objects.select_related('category').order_by(
+            'category__sort_order', 'category__name', 'id'))
+
         categories = []
-        all_products = []
-        for slug, sub in self.sections_data[self.section_key]['subsections'].items():
+        for category, products in groupby(page, key=attrgetter('category')):
             categories.append({
-                'title': sub['title'],
-                'intro': sub['intro'],
-                'url': reverse('products-sub', kwargs={'slug': slug}),
-                'products': sub['items'],
+                'title': category.name,
+                'intro': category.intro,
+                'url': reverse('products-sub', kwargs={'slug': category.slug}),
+                'total': len(subsections[category.slug]['items']),
+                'products': list(products),
             })
-            all_products.extend(sub['items'])
-        return {'catalog': {
-            'summary': summarize(all_products),
-            'categories': categories,
-        }}
+        return {
+            'page_obj': page,
+            'catalog': {
+                'summary': summarize(all_products),
+                'category_count': len(subsections),
+                'categories': categories,
+            },
+        }
 
 
 class ProductDetailView(DetailView):

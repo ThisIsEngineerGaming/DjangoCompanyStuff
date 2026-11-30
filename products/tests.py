@@ -1,9 +1,55 @@
-"""Cart tests. Run with:  python manage.py test"""
+"""Cart and pagination tests. Run with:  python manage.py test"""
 from django.test import TestCase
 
-from .models import Order, Product
+from .models import Category, Order, Product
 
 BUYER = {'customer_name': 'Ivan Koval', 'phone': '+380671234567', 'email': 'ivan@example.com'}
+
+
+def add_products(category, count):
+    Product.objects.bulk_create(
+        Product(category=category, name=f'Extra {n}', slug=f'extra-{n}', price=10,
+                description='For tests.')
+        for n in range(count))
+
+
+class PaginationTests(TestCase):
+    def setUp(self):
+        # 10 products come from the migration, 112 in total.
+        add_products(Category.objects.get(slug='women'), 102)
+
+    def shown(self, response):
+        return [p for c in response.context['catalog']['categories'] for p in c['products']]
+
+    def test_catalog_has_five_pages(self):
+        sizes, ids = [], []
+        for number in range(1, 6):
+            response = self.client.get('/products/', {'page': number})
+            products = self.shown(response)
+            sizes.append(len(products))
+            ids += [p.pk for p in products]
+        self.assertEqual(response.context['page_obj'].paginator.num_pages, 5)
+        self.assertEqual(sizes, [25, 25, 25, 25, 12])
+        self.assertEqual(len(set(ids)), 112)  # nothing is lost or repeated
+
+    def test_totals_describe_the_whole_catalog(self):
+        response = self.client.get('/products/')
+        self.assertEqual(response.context['catalog']['summary']['total'], 112)
+        self.assertEqual(response.context['catalog']['categories'][0]['total'], 105)
+        self.assertContains(response, 'href="?page=2"')
+
+    def test_category_pages(self):
+        response = self.client.get('/products/women/', {'page': 5})  # 105 products
+        self.assertEqual(len(response.context['page_obj']), 5)
+        self.assertEqual(response.context['stats']['total'], 105)
+
+    def test_wrong_page_number(self):
+        for value, expected in (('abc', 1), ('99', 5), ('0', 5)):
+            response = self.client.get('/products/', {'page': value})
+            self.assertEqual(response.context['page_obj'].number, expected, value)
+
+    def test_one_page_has_no_paginator(self):
+        self.assertNotContains(self.client.get('/products/men/'), 'class="pagination"')
 
 
 class CartTests(TestCase):

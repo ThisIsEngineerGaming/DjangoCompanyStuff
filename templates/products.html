@@ -21,7 +21,7 @@
 {% with s=catalog.summary %}
 {% if s.total %}
 <p class="intro">
-    {{ s.total }} product{{ s.total|pluralize }} in {{ catalog.categories|length }} categories,
+    {{ s.total }} product{{ s.total|pluralize }} in {{ catalog.category_count }} categories,
     {{ s.in_stock }} in stock. Cheapest: {{ s.cheapest.name }} ({{ s.cheapest.price|money }}),
     most expensive: {{ s.priciest.name }} ({{ s.priciest.price|money }}),
     average price: {{ s.average|money }}.
@@ -36,15 +36,15 @@
 {% for category in catalog.categories %}
 <h2 class="category-title">
     <a href="{{ category.url }}">{{ category.title }}</a>
-    <span class="meta">({{ category.products|length }})</span>
+    <span class="meta">({{ category.total }})</span>
 </h2>
 <p class="intro">{{ category.intro }}</p>
 <section class="cards">
     {% for product in category.products %}
         {% include '_product_card.html' with product=product %}
-    {% empty %}
-        <p>No products yet.</p>
     {% endfor %}
 </section>
 {% endfor %}
+
+{% include '_pagination.html' %}
 {% endblock %}

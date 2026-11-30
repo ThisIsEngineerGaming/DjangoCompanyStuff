@@ -103,6 +103,33 @@ a.card:hover { transform: translateY(-4px); box-shadow: 0 8px 22px rgba(108, 75,
 .card h2 { margin-top: 0; font-size: 1.2rem; color: var(--primary-dark); }
 .card p { margin: 6px 0; color: var(--muted); }
 
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 32px;
+}
+.pagination a,
+.pagination .current {
+    min-width: 40px;
+    padding: 6px 14px;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 999px;
+}
+.pagination a {
+    background: var(--card);
+    color: var(--primary-dark);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+}
+.pagination a:hover { background: var(--primary); color: #fff; }
+.pagination .current { background: var(--accent); color: #fff; font-weight: 700; }
+.pagination .gap { color: var(--muted); }
+.pagination-info { text-align: center; color: var(--muted); font-size: .9rem; }
+
 /* Page content */
 .page-title { font-size: 2rem; color: var(--primary-dark); margin-top: 0; }
 

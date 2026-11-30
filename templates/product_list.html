@@ -22,10 +22,12 @@
 {% endwith %}
 
 <section class="cards">
-    {% for product in subsection.items %}
+    {% for product in page_obj %}
         {% include '_product_card.html' with product=product %}
     {% empty %}
         <p>No products yet.</p>
     {% endfor %}
 </section>
+
+{% include '_pagination.html' %}
 {% endblock %}
