@@ -1,0 +1,24 @@
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Pages">
+    {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" rel="prev">&laquo; Previous</a>
+    {% endif %}
+
+    {% for number in page_obj.links %}
+        {% if number == page_obj.number %}
+            <span class="current" aria-current="page">{{ number }}</span>
+        {% elif number == page_obj.paginator.ELLIPSIS %}
+            <span class="gap">{{ number }}</span>
+        {% else %}
+            <a href="?page={{ number }}">{{ number }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" rel="next">Next &raquo;</a>
+    {% endif %}
+</nav>
+<p class="pagination-info">
+    Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+</p>
+{% endif %}
