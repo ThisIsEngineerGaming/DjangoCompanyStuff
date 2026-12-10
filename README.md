@@ -34,6 +34,31 @@ Tests: `python manage.py test`
 - `panel/` - custom admin panel: create, edit, delete and search categories and
   products; change the status of orders or delete them.
 
+## REST API
+
+Django REST Framework, app `api`. Open http://127.0.0.1:8000/api/v1/ in a
+browser for the browsable API, or add `?format=json` for plain JSON.
+
+| Address | Methods | Who |
+|---|---|---|
+| `/api/v1/products/` | GET, POST | read: anyone, write: staff |
+| `/api/v1/products/<slug>/` | GET, PUT, PATCH, DELETE | read: anyone, write: staff |
+| `/api/v1/categories/` | GET, POST | read: anyone, write: staff |
+| `/api/v1/categories/<slug>/` | GET, PUT, PATCH, DELETE | read: anyone, write: staff |
+| `/api/v1/categories/<slug>/products/` | GET | anyone |
+| `/api/v1/orders/` | GET | staff |
+| `/api/v1/orders/<id>/` | GET, PATCH (status), PUT, DELETE | staff |
+| `/api/v1/news/`, `/api/v1/managers/`, `/api/v1/offices/`, `/api/v1/about-entries/` | GET | anyone |
+
+Naming: version prefix, plural nouns, words joined with `-`, no verbs (the HTTP
+method is the action), at most one level of nesting, trailing slash.
+
+Query parameters:
+- all collections: `?page=2`, `?page_size=5` (25 by default, 100 at most);
+- products: `category`, `in_stock`, `on_sale`, `search`, `ordering`;
+- `news?category=`, `managers?group=`, `offices?country=`,
+  `about-entries?topic=`, `orders?status=`.
+
 ## Pagination
 
 `/products/` and the category pages show at most 25 products per page

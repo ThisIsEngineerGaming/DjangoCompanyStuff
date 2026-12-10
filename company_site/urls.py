@@ -1,6 +1,9 @@
 from django.urls import include, path
 
 urlpatterns = [
+    # REST API (Django REST Framework) and the "Log in" link of the browsable API.
+    path('api/v1/', include('api.urls')),
+    path('api-auth/', include('rest_framework.urls')),
     # The custom admin panel (staff only).
     path('panel/', include('panel.urls')),
     # Registration, login and logout.
