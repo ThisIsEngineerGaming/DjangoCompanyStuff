@@ -1,18 +1,30 @@
 """
 Django settings for the Slippery Company project.
 """
+import os
 from pathlib import Path
+
+import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# SECURITY WARNING: replace this key and set DEBUG = False in production!
-SECRET_KEY = 'django-insecure-slippery-company-dev-key-change-me-in-production'
+# Render sets the RENDER variable; without it these are the local settings.
+ON_RENDER = 'RENDER' in os.environ
 
-DEBUG = True
+DEBUG = not ON_RENDER
+
+# On Render the key must come from the environment.
+if ON_RENDER:
+    SECRET_KEY = os.environ['SECRET_KEY']
+else:
+    SECRET_KEY = 'django-insecure-slippery-company-dev-key-change-me-in-production'
 
 ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+if os.environ.get('RENDER_EXTERNAL_HOSTNAME'):
+    ALLOWED_HOSTS.append(os.environ['RENDER_EXTERNAL_HOSTNAME'])
 
 INSTALLED_APPS = [
+    'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
@@ -29,6 +41,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Serves the static files when DEBUG = False.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -65,6 +79,9 @@ DATABASES = {
         'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+# PostgreSQL on Render.
+if os.environ.get('DATABASE_URL'):
+    DATABASES['default'] = dj_database_url.config(conn_max_age=600, conn_health_checks=True)
 
 LANGUAGE_CODE = 'en-us'
 TIME_ZONE = 'Europe/Kyiv'
@@ -73,8 +90,30 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'  # filled by "collectstatic"
+
+# Photos uploaded in the admin.
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+if ON_RENDER:
+    STORAGES = {
+        'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+    }
+    # HTTPS ends at Render's proxy.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Show server errors in the Render logs.
+    LOGGING = {
+        'version': 1,
+        'disable_existing_loggers': False,
+        'handlers': {'console': {'class': 'logging.StreamHandler'}},
+        'loggers': {'django.request': {'handlers': ['console'], 'level': 'ERROR'}},
+    }
 
 # Django REST Framework (the API in the "api" app).
 REST_FRAMEWORK = {

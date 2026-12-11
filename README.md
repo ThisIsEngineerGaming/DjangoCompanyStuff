@@ -13,7 +13,18 @@ python manage.py runserver
 Then open http://127.0.0.1:8000/
 
 Admin panel: http://127.0.0.1:8000/panel/ (staff accounts only).
+Django admin: http://127.0.0.1:8000/admin/ (the same accounts).
+Both can attach a photo to a product or service; files go to `media/products/`.
 Tests: `python manage.py test`
+
+## Deploying to Render
+
+1. Push the project to GitHub.
+2. In Render choose New -> Blueprint and pick the repository (`render.yaml`).
+3. Enter the username, email and password of the admin account when asked.
+
+Free plan: the site sleeps after 15 minutes without visits, the database expires
+30 days after creation, and uploaded photos are lost on every restart or deploy.
 
 ## Site accounts
 

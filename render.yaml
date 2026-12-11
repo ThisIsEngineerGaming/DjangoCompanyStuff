@@ -1,0 +1,26 @@
+databases:
+  - name: slippery-company-db
+    plan: free
+
+services:
+  - type: web
+    name: slippery-company
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    # One worker: site accounts are kept in memory (accounts/store.py).
+    startCommand: gunicorn company_site.wsgi:application --workers 1 --threads 4
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: slippery-company-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      # Render asks for these three when the Blueprint is created.
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

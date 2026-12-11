@@ -32,7 +32,7 @@ def index(request):
             return HttpResponseBadRequest('Unknown action.')
 
         if verb == 'create' and kind in FORMS:
-            form = create_forms[kind] = FORMS[kind](request.POST, prefix=f'new-{kind}')
+            form = create_forms[kind] = FORMS[kind](request.POST, request.FILES, prefix=f'new-{kind}')
         else:
             obj = _find(MODELS[kind], request.POST.get('id'))
             if verb == 'delete':
@@ -45,7 +45,7 @@ def index(request):
             if kind == 'order':
                 form = OrderStatusForm(request.POST, instance=obj)
             else:
-                form = FORMS[kind](request.POST, instance=obj, prefix='edit')
+                form = FORMS[kind](request.POST, request.FILES, instance=obj, prefix='edit')
                 edit = {'kind': kind, 'object': obj, 'form': form}
 
         if form.is_valid():

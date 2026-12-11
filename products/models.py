@@ -1,5 +1,6 @@
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
+from django.templatetags.static import static
 
 
 class Category(models.Model):
@@ -34,6 +35,8 @@ class Product(models.Model):
                                     help_text='Fill in when the product is on sale.')
     stock = models.PositiveIntegerField('Pieces in stock', default=0)
     image = models.CharField(max_length=100, blank=True, choices=IMAGES)
+    photo = models.ImageField(upload_to='products/', blank=True,
+                              help_text='Photo of the product or service. Shown instead of the drawing.')
     tags_text = models.CharField('Tags', max_length=200, blank=True, help_text='Comma separated.')
     description = models.CharField('Short description', max_length=250)
     # Extra information shown on the product page.
@@ -51,6 +54,13 @@ class Product(models.Model):
 
     def __str__(self):
         return self.name
+
+    @property
+    def picture_url(self):
+        """The uploaded photo, otherwise the chosen drawing, otherwise ''."""
+        if self.photo:
+            return self.photo.url
+        return static(f'img/{self.image}') if self.image else ''
 
     @property
     def tags(self):

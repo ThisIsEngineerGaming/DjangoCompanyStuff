@@ -13,6 +13,7 @@
     </div>
     <div class="header-actions">
         <a class="button" href="{% url 'products' %}">View site</a>
+        <a class="button" href="{% url 'admin:index' %}">Django admin</a>
         <form method="post" action="{% url 'panel-logout' %}">{% csrf_token %}<button type="submit">Log out</button></form>
     </div>
 </header>
@@ -28,7 +29,7 @@
             {% include 'panel/_fields.html' with form=category_form %}
             <button type="submit">Add category</button>
         </form>
-        <form class="box" method="post" action="{% url 'panel' %}" novalidate>
+        <form class="box" method="post" action="{% url 'panel' %}" enctype="multipart/form-data" novalidate>
             {% csrf_token %}
             <h2>New product</h2>
             <input type="hidden" name="action" value="create_product">
@@ -90,7 +91,7 @@
 
 {% if edit %}
 <div class="modal">
-    <form class="box" method="post" action="{% url 'panel' %}" novalidate>
+    <form class="box" method="post" action="{% url 'panel' %}" enctype="multipart/form-data" novalidate>
         {% csrf_token %}
         <div class="table-head"><h2>Edit {{ edit.kind }} #{{ edit.object.pk }}</h2><a class="button" href="{% url 'panel' %}">✕</a></div>
         <input type="hidden" name="action" value="update_{{ edit.kind }}">

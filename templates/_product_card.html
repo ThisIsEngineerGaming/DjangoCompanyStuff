@@ -1,7 +1,7 @@
-{% load static shop_extras %}
+{% load shop_extras %}
 <div class="card product{% if not product.in_stock %} out{% endif %}">
     {% url 'product-detail' product.slug as product_url %}
-    {% if product.image %}<a href="{{ product_url }}"><img src="{% static 'img/'|add:product.image %}" alt="{{ product.name }}"></a>{% endif %}
+    {% if product.picture_url %}<a href="{{ product_url }}"><img src="{{ product.picture_url }}" alt="{{ product.name }}"></a>{% endif %}
     <h2><a href="{{ product_url }}">{{ product.name }}</a></h2>
     <p>{{ product.description|truncatechars:70 }}</p>
     {% if product.tags %}<p class="meta">{{ product.tags|join:" · "|title }}</p>{% endif %}

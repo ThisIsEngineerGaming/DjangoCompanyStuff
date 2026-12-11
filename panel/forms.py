@@ -12,7 +12,7 @@ class CategoryForm(forms.ModelForm):
 class ProductForm(forms.ModelForm):
     class Meta:
         model = Product
-        fields = ['category', 'name', 'slug', 'price', 'old_price', 'stock', 'image', 'tags_text',
+        fields = ['category', 'name', 'slug', 'price', 'old_price', 'stock', 'image', 'photo', 'tags_text',
                   'description', 'details', 'material', 'sole', 'colour', 'sizes', 'care',
                   'warranty_months']
         widgets = {'details': forms.Textarea(attrs={'rows': 3})}

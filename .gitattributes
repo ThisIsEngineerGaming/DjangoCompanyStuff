@@ -1,0 +1,2 @@
+# Render runs this on Linux: keep Unix line endings.
+*.sh text eol=lf

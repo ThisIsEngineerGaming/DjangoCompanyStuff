@@ -1,6 +1,5 @@
 from decimal import Decimal
 
-from django.templatetags.static import static
 from rest_framework import serializers
 
 from products.models import Category, Order, Product
@@ -41,9 +40,9 @@ class ProductSerializer(serializers.ModelSerializer):
                         'old_price': {'min_value': Decimal('0.01')}}
 
     def get_image_url(self, product):
-        if not product.image:
+        if not product.picture_url:
             return None
-        return self.context['request'].build_absolute_uri(static(f'img/{product.image}'))
+        return self.context['request'].build_absolute_uri(product.picture_url)
 
     def validate(self, data):
         # The same rule as in the admin panel; PATCH may send only one of the two prices.
